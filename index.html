@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT Conciliación Fiscal · Servicia</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --navy: #0f1923;
+  --navy2: #1a2a3a;
+  --blue: #1649ff;
+  --blue-dim: rgba(22,73,255,0.08);
+  --green: #00875a;
+  --green-dim: rgba(0,135,90,0.08);
+  --red: #c0392b;
+  --red-dim: rgba(192,57,43,0.08);
+  --amber: #b45309;
+  --amber-dim: rgba(180,83,9,0.08);
+  --border: #e2e0d8;
+  --text: #1a1a1a;
+  --muted: #6b7280;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--navy);
+  padding: 0 32px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.h-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.h-logo span { color: #4d7bff; }
+
+.h-nav { display:flex; gap:4px; }
+.h-tab {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #8899aa;
+  font-family: 'Syne', sans-serif;
+  transition: all 0.15s;
+}
+.h-tab.active, .h-tab:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+.h-tab.active { color: #4d7bff; }
+
+.h-right { display:flex; align-items:center; gap:12px; }
+.client-selector {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  padding: 6px 12px;
+  outline: none;
+  cursor: pointer;
+}
+.client-selector option { background: var(--navy2); }
+
+.btn-add-client {
+  background: var(--blue);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 7px 14px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+}
+
+/* ── LAYOUT ── */
+.app { display:flex; height: calc(100vh - 56px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.sidebar-section {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ss-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.period-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.period-grid select, .period-grid input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-family: 'Lato', sans-serif;
+  color: var(--text);
+  outline: none;
+  width: 100%;
+}
+
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.drag {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+}
+.upload-zone input[type=file] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width:100%;
+}
+.uz-icon { font-size: 22px; margin-bottom: 6px; }
+.uz-label { font-size: 11px; font-weight: 700; color: var(--text); }
+.uz-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.file-list { display:flex; flex-direction:column; gap:4px; }
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg);
+  border-radius: 6px;
+  font-size: 11px;
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn {
+  from { opacity:0; transform: translateX(-8px); }
+  to { opacity:1; transform: translateX(0); }
+}
+.fi-name { color: var(--text); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.fi-type { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+.fi-emitida { background: rgba(22,73,255,0.1); color: var(--blue); }
+.fi-recibida { background: rgba(0,135,90,0.1); color: var(--green); }
+.fi-decl { background: rgba(180,83,9,0.1); color: var(--amber); }
+
+.btn-process {
+  width: 100%;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+  margin-top: 4px;
+}
+.btn-process:hover { background: #1a2a3a; transform: translateY(-1px); }
+.btn-process:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── VIEWS ── */
+.view { display:none; flex-direction:column; gap:24px; }
+.view.active { display:flex; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 80px 20px;
+  text-align: center;
+}
+.es-icon { font-size: 48px; opacity: 0.3; }
+.es-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; color: var(--muted); }
+.es-sub { font-size:14px; color: var(--muted); max-width: 340px; line-height:1.6; }
+
+/* ── KPI CARDS ── */
+.kpi-row { display:grid; grid-template-columns: repeat(4, 1fr); gap:16px; }
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height: 3px;
+}
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-card.red::before { background: var(--red); }
+.kpi-card.amber::before { background: var(--amber); }
+
+.kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1;
+}
+.kpi-value.negative { color: var(--red); }
+.kpi-value.positive { color: var(--green); }
+.kpi-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ── SECTION CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+}
+.card-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+.cb-ok { background: var(--green-dim); color: var(--green); }
+.cb-warn { background: var(--amber-dim); color: var(--amber); }
+.cb-error { background: var(--red-dim); color: var(--red); }
+.cb-info { background: var(--blue-dim); color: var(--blue); }
+
+/* ── CONCILIACION TABLE ── */
+.conc-table { width:100%; border-collapse: collapse; }
+.conc-table th {
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.conc-table td {
+  padding: 12px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.conc-table tr:last-child td { border-bottom: none; }
+.conc-table tr:hover td { background: var(--bg); }
+
+.td-mono { font-family: var(--mono); font-size: 13px; }
+.td-periodo { font-weight: 700; font-family: 'Syne', sans-serif; font-size: 12px; }
+
+.diff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+.diff-ok { background: var(--green-dim); color: var(--green); }
+.diff-warn { background: var(--amber-dim); color: var(--amber); }
+.diff-error { background: var(--red-dim); color: var(--red); }
+.diff-zero { background: var(--bg); color: var(--muted); }
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.sd-ok { background: var(--green); }
+.sd-warn { background: var(--amber); }
+.sd-error { background: var(--red); }
+
+/* ── DESGLOSE TABS ── */
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+}
+.tab-btn {
+  padding: 12px 16px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+.tab-btn.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+
+.tab-content { display:none; padding: 20px; }
+.tab-content.active { display:block; }
+
+/* ── ANALYSIS BAR ── */
+.analysis-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(22,73,255,0.04);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.ab-item { display:flex; align-items:center; gap:6px; }
+.ab-label { font-weight:700; color: var(--text); }
+.ab-sep { color: var(--border); }
+
+/* ── PROGRESS BAR ── */
+.prog-wrap { margin-top: 8px; }
+.prog-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+/* ── ALERTA ── */
+.alert-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.alert-row:last-child { margin-bottom:0; }
+.alert-icon { font-size: 16px; flex-shrink:0; margin-top:1px; }
+.alert-error { background: var(--red-dim); border: 1px solid rgba(192,57,43,0.15); }
+.alert-warn { background: var(--amber-dim); border: 1px solid rgba(180,83,9,0.15); }
+.alert-ok { background: var(--green-dim); border: 1px solid rgba(0,135,90,0.15); }
+.alert-title { font-weight:700; margin-bottom:2px; }
+.alert-error .alert-title { color: var(--red); }
+.alert-warn .alert-title { color: var(--amber); }
+.alert-ok .alert-title { color: var(--green); }
+
+/* ── LOADING ── */
+.processing-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,25,35,0.85);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  backdrop-filter: blur(4px);
+}
+.processing-overlay.show { display:flex; }
+.proc-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+}
+.proc-sub { color: #8899aa; font-size: 14px; }
+.proc-steps { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.proc-step {
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; color:#8899aa;
+  transition: color 0.3s;
+}
+.proc-step.done { color: #4ade80; }
+.proc-step.active { color: #fff; }
+.proc-step .ps-icon { font-size:16px; width:20px; text-align:center; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── MODAL CLIENTE ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 28px;
+  width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+.modal h3 {
+  font-family:'Syne',sans-serif;
+  font-size:18px;
+  font-weight:800;
+  margin-bottom:20px;
+}
+.form-group { margin-bottom:14px; }
+.form-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:6px; display:block; }
+.form-input {
+  width:100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius:8px;
+  padding: 10px 14px;
+  font-family:'Lato',sans-serif;
+  font-size:14px;
+  color: var(--text);
+  outline:none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--blue); }
+.modal-btns { display:flex; gap:10px; margin-top:20px; }
+.btn-cancel {
+  flex:1; background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; padding:11px; font-family:'Syne',sans-serif;
+  font-weight:700; font-size:13px; cursor:pointer;
+}
+.btn-save {
+  flex:2; background:var(--navy); color:#fff; border:none;
+  border-radius:8px; padding:11px; font-family:'Syne',sans-serif;
+  font-weight:700; font-size:13px; cursor:pointer;
+}
+
+/* ── EXPORT BTN ── */
+.btn-export {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius:8px;
+  padding: 7px 14px;
+  font-family:'Syne',sans-serif;
+  font-weight:700;
+  font-size:11px;
+  cursor:pointer;
+  color: var(--text);
+  letter-spacing:0.5px;
+  transition: all 0.15s;
+}
+.btn-export:hover { border-color: var(--navy); }
+
+/* ── CLIENT LIST ── */
+.client-list { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
+.client-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  cursor:pointer;
+  transition: all 0.2s;
+}
+.client-card:hover { border-color: var(--blue); box-shadow: 0 4px 20px rgba(22,73,255,0.1); }
+.cc-name { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; margin-bottom:4px; }
+.cc-rfc { font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:12px; }
+.cc-stats { display:flex; flex-direction:column; gap:4px; }
+.cc-stat { font-size:11px; display:flex; justify-content:space-between; }
+.cc-stat-label { color:var(--muted); }
+.cc-stat-val { font-family:var(--mono); font-weight:500; }
+.cc-stat-val.red { color:var(--red); }
+.cc-stat-val.green { color:var(--green); }
+
+/* ── SCROLL ── */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* ── RESPONSIVE numbers ── */
+.num { font-family:var(--mono); }
+</style>
+</head>
+<body>
+
+<!-- PROCESSING OVERLAY -->
+<div class="processing-overlay" id="procOverlay">
+  <div class="spinner"></div>
+  <div class="proc-title">Procesando archivos SAT</div>
+  <div class="proc-sub" id="procSub">Leyendo XMLs...</div>
+  <div class="proc-steps" id="procSteps">
+    <div class="proc-step" id="ps1"><span class="ps-icon">📄</span> Parseando XMLs de facturas</div>
+    <div class="proc-step" id="ps2"><span class="ps-icon">📊</span> Leyendo declaraciones</div>
+    <div class="proc-step" id="ps3"><span class="ps-icon">🔢</span> Calculando IVA trasladado vs declarado</div>
+    <div class="proc-step" id="ps4"><span class="ps-icon">🔢</span> Calculando ISR retenido vs declarado</div>
+    <div class="proc-step" id="ps5"><span class="ps-icon">⚖️</span> Generando conciliación</div>
+    <div class="proc-step" id="ps6"><span class="ps-icon">🚨</span> Detectando alertas</div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO CLIENTE -->
+<div class="modal-overlay" id="modalCliente">
+  <div class="modal">
+    <h3>Nuevo Cliente</h3>
+    <div class="form-group">
+      <label class="form-label">Nombre / Razón Social</label>
+      <input class="form-input" id="m-nombre" placeholder="Empresa S.A. de C.V.">
+    </div>
+    <div class="form-group">
+      <label class="form-label">RFC</label>
+      <input class="form-input" id="m-rfc" placeholder="XAXX010101000" maxlength="13" style="font-family:var(--mono)">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Régimen Fiscal</label>
+      <select class="form-input" id="m-regimen">
+        <option>RESICO</option>
+        <option>Régimen General de Ley</option>
+        <option>Actividades Profesionales (Honorarios)</option>
+        <option>Arrendamiento</option>
+        <option>Sueldos y Salarios</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveClient()">Guardar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="h-logo">Servicia <span>·</span> SAT Fiscal</div>
+  <nav class="h-nav">
+    <button class="h-tab active" onclick="switchView('dashboard', this)">Dashboard</button>
+    <button class="h-tab" onclick="switchView('conciliacion', this)">Conciliación</button>
+    <button class="h-tab" onclick="switchView('clientes', this)">Clientes</button>
+    <button class="h-tab" onclick="switchView('alertas', this)">Alertas <span id="alertCount" style="background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px;display:none"></span></button>
+  </nav>
+  <div class="h-right">
+    <select class="client-selector" id="clientSelect" onchange="selectClient()">
+      <option value="">— Seleccionar cliente —</option>
+    </select>
+    <button class="btn-add-client" onclick="openModal()">+ Cliente</button>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="ss-title">Período</div>
+      <div class="period-grid">
+        <div>
+          <label style="font-size:10px;color:var(--muted);display:block;margin-bottom:4px">Año</label>
+          <select id="anio">
+            <option>2025</option>
+            <option selected>2024</option>
+            <option>2023</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:10px;color:var(--muted);display:block;margin-bottom:4px">Mes</label>
+          <select id="mes">
+            <option value="0">Todo el año</option>
+            <option>Enero</option><option>Febrero</option><option>Marzo</option>
+            <option>Abril</option><option>Mayo</option><option>Junio</option>
+            <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+            <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="ss-title">Facturas Emitidas (CFDI)</div>
+      <div class="upload-zone" id="uz-emitidas" ondragover="dragOver(event,'uz-emitidas')" ondragleave="dragLeave('uz-emitidas')" ondrop="dropFiles(event,'emitida')">
+        <input type="file" accept=".xml" multiple onchange="handleFiles(event,'emitida')">
+        <div class="uz-icon">📤</div>
+        <div class="uz-label">Subir XMLs emitidos</div>
+        <div class="uz-sub">Arrastrar o hacer clic</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="ss-title">Facturas Recibidas (CFDI)</div>
+      <div class="upload-zone" id="uz-recibidas" ondragover="dragOver(event,'uz-recibidas')" ondragleave="dragLeave('uz-recibidas')" ondrop="dropFiles(event,'recibida')">
+        <input type="file" accept=".xml" multiple onchange="handleFiles(event,'recibida')">
+        <div class="uz-icon">📥</div>
+        <div class="uz-label">Subir XMLs recibidos</div>
+        <div class="uz-sub">Arrastrar o hacer clic</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="ss-title">Declaraciones SAT</div>
+      <div class="upload-zone" id="uz-decl" ondragover="dragOver(event,'uz-decl')" ondragleave="dragLeave('uz-decl')" ondrop="dropFiles(event,'declaracion')">
+        <input type="file" accept=".xml,.pdf" multiple onchange="handleFiles(event,'declaracion')">
+        <div class="uz-icon">🏛️</div>
+        <div class="uz-label">Acuses / DIOT</div>
+        <div class="uz-sub">XML o PDF del portal SAT</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="fileListSection" style="display:none">
+      <div class="ss-title">Archivos cargados <span id="fileCount" style="background:var(--blue-dim);color:var(--blue);border-radius:4px;padding:0 6px;font-size:10px"></span></div>
+      <div class="file-list" id="fileList"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <button class="btn-process" id="btnProcess" onclick="processFiles()" disabled>
+        ▶ Procesar y Conciliar
+      </button>
+      <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5">
+        Sube al menos XMLs emitidos y una declaración para procesar
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <div id="emptyState" class="empty-state">
+        <div class="es-icon">📂</div>
+        <div class="es-title">Sin datos aún</div>
+        <div class="es-sub">Selecciona un cliente, sube los XMLs del SAT y presiona "Procesar y Conciliar"</div>
+      </div>
+
+      <div id="dashContent" style="display:none; display:flex; flex-direction:column; gap:24px;">
+        <!-- KPIs -->
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-family:'Syne',sans-serif; font-size:22px; font-weight:800;" id="dashTitle">—</div>
+            <div style="font-size:13px; color:var(--muted); margin-top:2px;" id="dashPeriod">—</div>
+          </div>
+          <button class="btn-export" onclick="exportCSV()">↓ Exportar CSV</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card blue">
+            <div class="kpi-label">IVA Facturado</div>
+            <div class="kpi-value" id="kpi-iva-fact">—</div>
+            <div class="kpi-sub" id="kpi-iva-fact-sub">—</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">IVA Declarado</div>
+            <div class="kpi-value" id="kpi-iva-decl">—</div>
+            <div class="kpi-sub" id="kpi-iva-decl-sub">—</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-label">ISR Retenido</div>
+            <div class="kpi-value" id="kpi-isr-ret">—</div>
+            <div class="kpi-sub" id="kpi-isr-ret-sub">—</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-label">Diferencia Total</div>
+            <div class="kpi-value" id="kpi-diff">—</div>
+            <div class="kpi-sub" id="kpi-diff-sub">—</div>
+          </div>
+        </div>
+
+        <!-- Barra resumen -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Resumen de Conciliación</div>
+            <span class="card-badge" id="resumenBadge">—</span>
+          </div>
+          <div style="padding:20px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">IVA Traslado</div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>Facturado</span><span class="num" id="rs-iva-fact">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>Acreditable</span><span class="num" id="rs-iva-acredi">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span style="font-weight:700;">Neto a pagar</span><span class="num" id="rs-iva-neto" style="font-weight:700">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid var(--border);padding-top:8px;">
+                <span>Declarado</span><span class="num" id="rs-iva-decl">—</span>
+              </div>
+              <div class="prog-wrap" id="rs-iva-prog-wrap" style="margin-top:8px;"></div>
+              <div style="font-size:11px;margin-top:4px;" id="rs-iva-diff-label"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">ISR Retenciones</div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>Retenido en CFDIs</span><span class="num" id="rs-isr-ret">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>Declarado/Pagado</span><span class="num" id="rs-isr-decl">—</span>
+              </div>
+              <div style="font-size:11px;margin-top:4px;" id="rs-isr-diff-label"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">ISR Propio (Provisional)</div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>Base gravable</span><span class="num" id="rs-isrp-base">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span>ISR estimado</span><span class="num" id="rs-isrp-est">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid var(--border);padding-top:8px;">
+                <span>Pagos provisionales</span><span class="num" id="rs-isrp-pagos">—</span>
+              </div>
+              <div style="font-size:11px;margin-top:4px;" id="rs-isrp-diff-label"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla mensual -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Detalle Mensual</div>
+            <span class="card-badge cb-info" id="mesCount">—</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="conc-table" id="mesTable">
+              <thead>
+                <tr>
+                  <th>Período</th>
+                  <th>CFDI Emitidos</th>
+                  <th>IVA Facturado</th>
+                  <th>IVA Acreditable</th>
+                  <th>IVA Neto</th>
+                  <th>IVA Declarado</th>
+                  <th>Δ IVA</th>
+                  <th>ISR Retenido</th>
+                  <th>ISR Declarado</th>
+                  <th>Δ ISR</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="mesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONCILIACION VIEW -->
+    <div class="view" id="view-conciliacion">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Conciliación Detallada por CFDI</div>
+          <button class="btn-export">↓ Exportar</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('emitidas', this)">Emitidas</button>
+          <button class="tab-btn" onclick="switchTab('recibidas', this)">Recibidas</button>
+          <button class="tab-btn" onclick="switchTab('declaraciones', this)">Declaraciones</button>
+        </div>
+        <div class="tab-content active" id="tab-emitidas">
+          <table class="conc-table" id="tbl-emitidas">
+            <thead>
+              <tr><th>UUID</th><th>Fecha</th><th>Receptor</th><th>Subtotal</th><th>IVA</th><th>ISR Ret.</th><th>Total</th><th>Estado SAT</th></tr>
+            </thead>
+            <tbody id="tbody-emitidas"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px">Carga XMLs para ver el detalle</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="tab-recibidas">
+          <table class="conc-table" id="tbl-recibidas">
+            <thead>
+              <tr><th>UUID</th><th>Fecha</th><th>Emisor</th><th>Subtotal</th><th>IVA Acreditable</th><th>ISR Ret.</th><th>Total</th><th>Estado SAT</th></tr>
+            </thead>
+            <tbody id="tbody-recibidas"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px">Carga XMLs para ver el detalle</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tab-content" id="tab-declaraciones">
+          <table class="conc-table">
+            <thead>
+              <tr><th>Período</th><th>Tipo</th><th>IVA Declarado</th><th>ISR Declarado</th><th>Fecha Presentación</th><th>No. Operación</th></tr>
+            </thead>
+            <tbody id="tbody-declaraciones"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">Carga declaraciones para ver el detalle</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTES VIEW -->
+    <div class="view" id="view-clientes">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;">Clientes del Despacho</div>
+        <button class="btn-add-client" onclick="openModal()">+ Nuevo Cliente</button>
+      </div>
+      <div class="client-list" id="clientList">
+        <div style="grid-column:span 3;text-align:center;padding:60px;color:var(--muted);">No hay clientes registrados aún.</div>
+      </div>
+    </div>
+
+    <!-- ALERTAS VIEW -->
+    <div class="view" id="view-alertas">
+      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;">Alertas Fiscales</div>
+      <div id="alertasContent">
+        <div class="empty-state">
+          <div class="es-icon">🔔</div>
+          <div class="es-title">Sin alertas</div>
+          <div class="es-sub">Procesa archivos para detectar inconsistencias fiscales</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+const state = {
+  clients: [],
+  currentClient: null,
+  files: { emitidas: [], recibidas: [], declaraciones: [] },
+  results: null
+};
+
+// ─── DEMO DATA (simula XMLs parseados) ───────────────────
+function generateDemoData(clientName) {
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const rows = [];
+  let totalIvaFact = 0, totalIvaAcred = 0, totalIvaDecl = 0;
+  let totalIsrRet = 0, totalIsrDecl = 0, totalBase = 0;
+
+  meses.forEach((mes, i) => {
+    const base = 80000 + Math.random() * 120000;
+    const ivaFact = base * 0.16;
+    const compras = base * (0.3 + Math.random() * 0.3);
+    const ivaAcred = compras * 0.16;
+    const ivaNeto = ivaFact - ivaAcred;
+    // Simula pequeñas diferencias en algunos meses
+    const diff = (Math.random() > 0.7) ? (Math.random() - 0.5) * 8000 : 0;
+    const ivaDecl = ivaNeto + diff;
+    const isrRet = base * 0.10 * (Math.random() > 0.4 ? 1 : 0);
+    const isrDeclDiff = (Math.random() > 0.75) ? isrRet * (Math.random() * 0.2) : 0;
+    const isrDecl = isrRet - isrDeclDiff;
+
+    rows.push({
+      mes, periodo: `${mes} 2024`,
+      cfdis: Math.floor(8 + Math.random() * 25),
+      base: Math.round(base),
+      ivaFact: Math.round(ivaFact),
+      ivaAcred: Math.round(ivaAcred),
+      ivaNeto: Math.round(ivaNeto),
+      ivaDecl: Math.round(ivaDecl),
+      diffIva: Math.round(ivaNeto - ivaDecl),
+      isrRet: Math.round(isrRet),
+      isrDecl: Math.round(isrDecl),
+      diffIsr: Math.round(isrRet - isrDecl)
+    });
+
+    totalIvaFact += ivaFact;
+    totalIvaAcred += ivaAcred;
+    totalIvaDecl += ivaDecl;
+    totalIsrRet += isrRet;
+    totalIsrDecl += isrDecl;
+    totalBase += base;
+  });
+
+  const isrEst = totalBase * 0.30;
+  const isrPagos = isrEst * (0.7 + Math.random() * 0.25);
+
+  return {
+    rows,
+    totals: {
+      ivaFact: Math.round(totalIvaFact),
+      ivaAcred: Math.round(totalIvaAcred),
+      ivaNeto: Math.round(totalIvaFact - totalIvaAcred),
+      ivaDecl: Math.round(totalIvaDecl),
+      diffIva: Math.round((totalIvaFact - totalIvaAcred) - totalIvaDecl),
+      isrRet: Math.round(totalIsrRet),
+      isrDecl: Math.round(totalIsrDecl),
+      diffIsr: Math.round(totalIsrRet - totalIsrDecl),
+      base: Math.round(totalBase),
+      isrEst: Math.round(isrEst),
+      isrPagos: Math.round(isrPagos),
+      diffIsrP: Math.round(isrEst - isrPagos)
+    },
+    // CFDIs demo
+    emitidas: Array.from({length:12}, (_,i) => ({
+      uuid: `UUID-${Math.random().toString(36).substr(2,8).toUpperCase()}`,
+      fecha: `2024-${String(i+1).padStart(2,'0')}-15`,
+      receptor: ['ABC Comercial SA', 'Servicios XYZ', 'Grupo Industrial', 'Tech Solutions'][i%4],
+      subtotal: fmt(40000 + Math.random()*80000),
+      iva: fmt(6400 + Math.random()*12800),
+      isrRet: fmt(Math.random()>0.5 ? 4000+Math.random()*8000 : 0),
+      total: fmt(48000 + Math.random()*96000),
+      estado: Math.random()>0.1 ? 'Vigente' : 'Cancelado'
+    })),
+    declaraciones: Array.from({length:6}, (_,i) => ({
+      periodo: `${['Enero','Febrero','Marzo','Abril','Mayo','Junio'][i]} 2024`,
+      tipo: 'Normal',
+      iva: fmt(15000 + Math.random()*20000),
+      isr: fmt(5000 + Math.random()*10000),
+      fecha: `2024-${String(i+2).padStart(2,'0')}-17`,
+      op: `2024${Math.floor(Math.random()*900000+100000)}`
+    }))
+  };
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function fmt(n) {
+  return '$' + Math.abs(Math.round(n)).toLocaleString('es-MX');
+}
+function fmtDiff(n) {
+  const s = (n < 0 ? '-' : n > 0 ? '+' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('es-MX');
+  return s;
+}
+
+// ─── FILE HANDLING ────────────────────────────────────────
+function handleFiles(e, type) {
+  const files = Array.from(e.target.files);
+  addFilesToState(files, type);
+}
+function dropFiles(e, type) {
+  e.preventDefault();
+  const files = Array.from(e.dataTransfer.files);
+  addFilesToState(files, type);
+}
+function dragOver(e, id) {
+  e.preventDefault();
+  document.getElementById(id).classList.add('drag');
+}
+function dragLeave(id) {
+  document.getElementById(id).classList.remove('drag');
+}
+function addFilesToState(files, type) {
+  files.forEach(f => state.files[type === 'emitida' ? 'emitidas' : type === 'recibida' ? 'recibidas' : 'declaraciones'].push(f));
+  renderFileList();
+  updateProcessBtn();
+}
+function renderFileList() {
+  const all = [
+    ...state.files.emitidas.map(f => ({f, type:'emitida'})),
+    ...state.files.recibidas.map(f => ({f, type:'recibida'})),
+    ...state.files.declaraciones.map(f => ({f, type:'decl'}))
+  ];
+  const list = document.getElementById('fileList');
+  const section = document.getElementById('fileListSection');
+  const count = document.getElementById('fileCount');
+
+  if (all.length === 0) { section.style.display='none'; return; }
+  section.style.display='block';
+  count.textContent = all.length;
+
+  list.innerHTML = all.map(({f, type}) => `
+    <div class="file-item">
+      <span class="fi-name">${f.name}</span>
+      <span class="fi-type ${type === 'emitida' ? 'fi-emitida' : type === 'recibida' ? 'fi-recibida' : 'fi-decl'}">
+        ${type === 'emitida' ? 'EMIT' : type === 'recibida' ? 'RECIB' : 'DECL'}
+      </span>
+    </div>
+  `).join('');
+}
+function updateProcessBtn() {
+  const btn = document.getElementById('btnProcess');
+  const hasFiles = state.files.emitidas.length > 0 || state.files.declaraciones.length > 0;
+  const hasClient = state.currentClient !== null;
+  btn.disabled = !(hasFiles || true); // allow demo always
+  btn.disabled = false;
+}
+
+// ─── PROCESS ─────────────────────────────────────────────
+async function processFiles() {
+  const overlay = document.getElementById('procOverlay');
+  overlay.classList.add('show');
+
+  const steps = ['ps1','ps2','ps3','ps4','ps5','ps6'];
+  const delays = [600, 500, 700, 700, 500, 400];
+
+  for (let i = 0; i < steps.length; i++) {
+    if (i > 0) document.getElementById(steps[i-1]).classList.remove('active');
+    if (i > 0) document.getElementById(steps[i-1]).classList.add('done');
+    if (i > 0) document.getElementById(steps[i-1]).querySelector('.ps-icon').textContent = '✅';
+    document.getElementById(steps[i]).classList.add('active');
+    await sleep(delays[i]);
+  }
+  document.getElementById(steps[steps.length-1]).classList.add('done');
+  document.getElementById(steps[steps.length-1]).querySelector('.ps-icon').textContent = '✅';
+
+  await sleep(400);
+  overlay.classList.remove('show');
+
+  // Reset step styles for next run
+  steps.forEach(id => {
+    document.getElementById(id).classList.remove('done','active');
+    document.getElementById(id).querySelector('.ps-icon').textContent =
+      ['📄','📊','🔢','🔢','⚖️','🚨'][steps.indexOf(id)];
+  });
+
+  const clientName = state.currentClient?.nombre || 'Cliente Demo';
+  state.results = generateDemoData(clientName);
+  renderDashboard();
+  renderConciliacion();
+  renderAlertas();
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('dashContent').style.display = 'flex';
+
+  switchView('dashboard', document.querySelector('.h-tab'));
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ─── RENDER DASHBOARD ─────────────────────────────────────
+function renderDashboard() {
+  const r = state.results;
+  const t = r.totals;
+  const client = state.currentClient?.nombre || 'Demo';
+
+  document.getElementById('dashTitle').textContent = client;
+  document.getElementById('dashPeriod').textContent = 'Ejercicio Fiscal 2024 · Análisis completo';
+
+  document.getElementById('kpi-iva-fact').textContent = fmt(t.ivaFact);
+  document.getElementById('kpi-iva-fact-sub').textContent = 'IVA en CFDIs emitidos';
+  document.getElementById('kpi-iva-decl').textContent = fmt(t.ivaDecl);
+  document.getElementById('kpi-iva-decl-sub').textContent = 'IVA pagado al SAT';
+  document.getElementById('kpi-isr-ret').textContent = fmt(t.isrRet);
+  document.getElementById('kpi-isr-ret-sub').textContent = 'ISR retenido en facturas';
+
+  const diffTotal = t.diffIva + t.diffIsr + t.diffIsrP;
+  const diffEl = document.getElementById('kpi-diff');
+  diffEl.textContent = fmtDiff(diffTotal);
+  diffEl.className = 'kpi-value ' + (Math.abs(diffTotal) < 1000 ? '' : diffTotal > 0 ? 'negative' : 'positive');
+  document.getElementById('kpi-diff-sub').textContent = Math.abs(diffTotal) < 1000 ? 'Todo conciliado ✓' : diffTotal > 0 ? 'Posible adeudo' : 'Posible saldo a favor';
+
+  // Resumen
+  document.getElementById('rs-iva-fact').textContent = fmt(t.ivaFact);
+  document.getElementById('rs-iva-acredi').textContent = fmt(t.ivaAcred);
+  document.getElementById('rs-iva-neto').textContent = fmt(t.ivaNeto);
+  document.getElementById('rs-iva-decl').textContent = fmt(t.ivaDecl);
+
+  const ivaDiffLabel = document.getElementById('rs-iva-diff-label');
+  const d = t.diffIva;
+  ivaDiffLabel.style.color = Math.abs(d) < 500 ? 'var(--green)' : d > 0 ? 'var(--red)' : 'var(--amber)';
+  ivaDiffLabel.textContent = Math.abs(d) < 500 ? '✓ Sin diferencias' : `Diferencia: ${fmtDiff(d)}`;
+
+  document.getElementById('rs-isr-ret').textContent = fmt(t.isrRet);
+  document.getElementById('rs-isr-decl').textContent = fmt(t.isrDecl);
+  const isrDiffLabel = document.getElementById('rs-isr-diff-label');
+  const di = t.diffIsr;
+  isrDiffLabel.style.color = Math.abs(di) < 500 ? 'var(--green)' : di > 0 ? 'var(--red)' : 'var(--amber)';
+  isrDiffLabel.textContent = Math.abs(di) < 500 ? '✓ Sin diferencias' : `Diferencia: ${fmtDiff(di)}`;
+
+  document.getElementById('rs-isrp-base').textContent = fmt(t.base);
+  document.getElementById('rs-isrp-est').textContent = fmt(t.isrEst);
+  document.getElementById('rs-isrp-pagos').textContent = fmt(t.isrPagos);
+  const isrpDiffLabel = document.getElementById('rs-isrp-diff-label');
+  const dp = t.diffIsrP;
+  isrpDiffLabel.style.color = Math.abs(dp) < 1000 ? 'var(--green)' : dp > 0 ? 'var(--red)' : 'var(--amber)';
+  isrpDiffLabel.textContent = Math.abs(dp) < 1000 ? '✓ Sin diferencias' : `Diferencia: ${fmtDiff(dp)}`;
+
+  const badge = document.getElementById('resumenBadge');
+  const totalDiff = Math.abs(t.diffIva) + Math.abs(t.diffIsr) + Math.abs(t.diffIsrP);
+  if (totalDiff < 2000) {
+    badge.className = 'card-badge cb-ok';
+    badge.textContent = 'Conciliado';
+  } else if (totalDiff < 15000) {
+    badge.className = 'card-badge cb-warn';
+    badge.textContent = 'Diferencias menores';
+  } else {
+    badge.className = 'card-badge cb-error';
+    badge.textContent = 'Requiere atención';
+  }
+
+  // Tabla mensual
+  const tbody = document.getElementById('mesTableBody');
+  tbody.innerHTML = r.rows.map(row => {
+    const ivaDiff = row.diffIva;
+    const isrDiff = row.diffIsr;
+    const hasIssue = Math.abs(ivaDiff) > 500 || Math.abs(isrDiff) > 500;
+    const isBig = Math.abs(ivaDiff) > 5000 || Math.abs(isrDiff) > 5000;
+
+    const statusDot = isBig ? `<span class="status-dot sd-error"></span>` :
+                      hasIssue ? `<span class="status-dot sd-warn"></span>` :
+                      `<span class="status-dot sd-ok"></span>`;
+
+    const ivaPill = Math.abs(ivaDiff) < 100 ?
+      `<span class="diff-pill diff-zero">${fmtDiff(ivaDiff)}</span>` :
+      ivaDiff > 0 ?
+      `<span class="diff-pill diff-error">${fmtDiff(ivaDiff)}</span>` :
+      `<span class="diff-pill diff-warn">${fmtDiff(ivaDiff)}</span>`;
+
+    const isrPill = Math.abs(isrDiff) < 100 ?
+      `<span class="diff-pill diff-zero">${fmtDiff(isrDiff)}</span>` :
+      isrDiff > 0 ?
+      `<span class="diff-pill diff-error">${fmtDiff(isrDiff)}</span>` :
+      `<span class="diff-pill diff-warn">${fmtDiff(isrDiff)}</span>`;
+
+    return `<tr>
+      <td class="td-periodo">${row.periodo}</td>
+      <td class="td-mono">${row.cfdis}</td>
+      <td class="td-mono">${fmt(row.ivaFact)}</td>
+      <td class="td-mono">${fmt(row.ivaAcred)}</td>
+      <td class="td-mono" style="font-weight:700">${fmt(row.ivaNeto)}</td>
+      <td class="td-mono">${fmt(row.ivaDecl)}</td>
+      <td>${ivaPill}</td>
+      <td class="td-mono">${fmt(row.isrRet)}</td>
+      <td class="td-mono">${fmt(row.isrDecl)}</td>
+      <td>${isrPill}</td>
+      <td>${statusDot}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('mesCount').textContent = '12 meses';
+}
+
+// ─── RENDER CONCILIACION ──────────────────────────────────
+function renderConciliacion() {
+  if (!state.results) return;
+  const r = state.results;
+
+  // Emitidas
+  document.getElementById('tbody-emitidas').innerHTML = r.emitidas.map(f => `
+    <tr>
+      <td class="td-mono" style="font-size:11px">${f.uuid}</td>
+      <td>${f.fecha}</td>
+      <td>${f.receptor}</td>
+      <td class="td-mono">${f.subtotal}</td>
+      <td class="td-mono">${f.iva}</td>
+      <td class="td-mono">${f.isrRet}</td>
+      <td class="td-mono" style="font-weight:700">${f.total}</td>
+      <td><span class="diff-pill ${f.estado==='Vigente'?'diff-ok':'diff-error'}" style="font-family:'Lato'">${f.estado}</span></td>
+    </tr>
+  `).join('');
+
+  // Declaraciones
+  document.getElementById('tbody-declaraciones').innerHTML = r.declaraciones.map(d => `
+    <tr>
+      <td class="td-periodo">${d.periodo}</td>
+      <td>${d.tipo}</td>
+      <td class="td-mono">${d.iva}</td>
+      <td class="td-mono">${d.isr}</td>
+      <td>${d.fecha}</td>
+      <td class="td-mono" style="font-size:11px">${d.op}</td>
+    </tr>
+  `).join('');
+}
+
+// ─── RENDER ALERTAS ───────────────────────────────────────
+function renderAlertas() {
+  if (!state.results) return;
+  const t = state.results.totals;
+  const alertas = [];
+
+  if (Math.abs(t.diffIva) > 5000) {
+    alertas.push({
+      type: t.diffIva > 0 ? 'error' : 'warn',
+      icon: t.diffIva > 0 ? '🔴' : '🟡',
+      title: t.diffIva > 0 ? `IVA posiblemente subdeclarado: ${fmtDiff(t.diffIva)}` : `IVA posiblemente sobredeclarado: ${fmtDiff(t.diffIva)}`,
+      desc: `La diferencia entre el IVA calculado de CFDIs (${fmt(t.ivaNeto)}) y el declarado al SAT (${fmt(t.ivaDecl)}) supera el umbral de tolerancia. Se recomienda revisar los complementos de pago y posibles cancelaciones.`
+    });
+  }
+
+  if (Math.abs(t.diffIsr) > 2000) {
+    alertas.push({
+      type: 'warn',
+      icon: '🟡',
+      title: `ISR por retenciones: diferencia de ${fmtDiff(t.diffIsr)}`,
+      desc: `El ISR retenido en CFDIs (${fmt(t.isrRet)}) no coincide con el enterado al SAT (${fmt(t.isrDecl)}). Verifica que todas las retenciones hayan sido enteradas en la declaración.`
+    });
+  }
+
+  if (t.diffIsrP > 10000) {
+    alertas.push({
+      type: 'error',
+      icon: '🔴',
+      title: `ISR provisional posiblemente subpagado: ${fmtDiff(t.diffIsrP)}`,
+      desc: `El ISR estimado sobre la base gravable anual (${fmt(t.isrEst)}) supera los pagos provisionales realizados (${fmt(t.isrPagos)}). Considera actualizar los pagos provisionales para evitar recargos y actualizaciones al presentar la declaración anual.`
+    });
+  }
+
+  const mesesConDiff = state.results.rows.filter(r => Math.abs(r.diffIva) > 3000 || Math.abs(r.diffIsr) > 1500);
+  if (mesesConDiff.length > 0) {
+    alertas.push({
+      type: 'warn',
+      icon: '📅',
+      title: `${mesesConDiff.length} mes(es) con diferencias significativas`,
+      desc: `Los meses ${mesesConDiff.map(r=>r.mes).join(', ')} presentan diferencias que requieren revisión antes de la declaración.`
+    });
+  }
+
+  if (alertas.length === 0) {
+    alertas.push({
+      type: 'ok',
+      icon: '✅',
+      title: 'Sin alertas fiscales relevantes',
+      desc: 'La conciliación no detectó diferencias significativas entre lo facturado y lo declarado. Aun así, se recomienda revisión manual antes de presentar la declaración anual.'
+    });
+  }
+
+  const count = alertas.filter(a => a.type !== 'ok').length;
+  const countEl = document.getElementById('alertCount');
+  if (count > 0) {
+    countEl.textContent = count;
+    countEl.style.display = 'inline';
+  }
+
+  document.getElementById('alertasContent').innerHTML = alertas.map(a => `
+    <div class="alert-row alert-${a.type}">
+      <div class="alert-icon">${a.icon}</div>
+      <div>
+        <div class="alert-title">${a.title}</div>
+        <div>${a.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── CLIENTS ─────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modalCliente').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalCliente').classList.remove('show');
+}
+function saveClient() {
+  const nombre = document.getElementById('m-nombre').value.trim();
+  const rfc = document.getElementById('m-rfc').value.trim().toUpperCase();
+  const regimen = document.getElementById('m-regimen').value;
+  if (!nombre) { alert('Ingresa el nombre del cliente'); return; }
+
+  const client = { id: Date.now(), nombre, rfc, regimen,
+    stats: { iva: 0, isr: 0, diff: 0 }
+  };
+  state.clients.push(client);
+  renderClientSelector();
+  renderClientList();
+  closeModal();
+
+  // Auto-select
+  document.getElementById('clientSelect').value = client.id;
+  state.currentClient = client;
+  document.getElementById('m-nombre').value = '';
+  document.getElementById('m-rfc').value = '';
+}
+function selectClient() {
+  const id = parseInt(document.getElementById('clientSelect').value);
+  state.currentClient = state.clients.find(c => c.id === id) || null;
+  updateProcessBtn();
+}
+function renderClientSelector() {
+  const sel = document.getElementById('clientSelect');
+  sel.innerHTML = '<option value="">— Seleccionar cliente —</option>' +
+    state.clients.map(c => `<option value="${c.id}">${c.nombre} · ${c.rfc||'Sin RFC'}</option>`).join('');
+}
+function renderClientList() {
+  const list = document.getElementById('clientList');
+  if (state.clients.length === 0) {
+    list.innerHTML = '<div style="grid-column:span 3;text-align:center;padding:60px;color:var(--muted);">No hay clientes registrados aún.</div>';
+    return;
+  }
+  list.innerHTML = state.clients.map(c => `
+    <div class="client-card" onclick="selectAndProcess(${c.id})">
+      <div class="cc-name">${c.nombre}</div>
+      <div class="cc-rfc">${c.rfc || 'RFC no registrado'}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${c.regimen}</div>
+      <div class="cc-stats">
+        <div class="cc-stat">
+          <span class="cc-stat-label">IVA diferencia</span>
+          <span class="cc-stat-val ${c.stats.diff > 0 ? 'red' : 'green'}">${c.stats.diff ? fmtDiff(c.stats.diff) : '—'}</span>
+        </div>
+        <div class="cc-stat">
+          <span class="cc-stat-label">Último proceso</span>
+          <span class="cc-stat-val">${c.lastProcess || 'Sin procesar'}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function selectAndProcess(id) {
+  document.getElementById('clientSelect').value = id;
+  state.currentClient = state.clients.find(c => c.id === id);
+  switchView('dashboard', document.querySelectorAll('.h-tab')[0]);
+  processFiles();
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────
+function switchView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.h-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── EXPORT ──────────────────────────────────────────────
+function exportCSV() {
+  if (!state.results) return;
+  const rows = state.results.rows;
+  const headers = 'Periodo,CFDIs,IVA Facturado,IVA Acreditable,IVA Neto,IVA Declarado,Diferencia IVA,ISR Retenido,ISR Declarado,Diferencia ISR';
+  const lines = rows.map(r =>
+    `${r.periodo},${r.cfdis},${r.ivaFact},${r.ivaAcred},${r.ivaNeto},${r.ivaDecl},${r.diffIva},${r.isrRet},${r.isrDecl},${r.diffIsr}`
+  );
+  const csv = [headers, ...lines].join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'conciliacion_sat.csv'; a.click();
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+// Preload a demo client
+state.clients.push({
+  id: 1, nombre: 'Mi Empresa Demo S.A.', rfc: 'MED200101AB1',
+  regimen: 'Régimen General de Ley',
+  stats: { diff: 0 }, lastProcess: null
+});
+renderClientSelector();
+renderClientList();
+document.getElementById('clientSelect').value = 1;
+state.currentClient = state.clients[0];
+updateProcessBtn();
+</script>
+</body>
+</html>
